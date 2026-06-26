@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Raízes do Nordeste</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <header>
+    <h1 id="header-title">Raízes do Nordeste</h1>
+  </header>
+
+  <main class="container">
+
+    <section id="tela-auth" class="section">
+      <h2>Identifique-se para Continuar</h2>
+      <p class="text-muted-sm">Crie sua conta unificada para realizar pedidos e acumular pontos na nossa rede.</p>
+
+      <div class="form-group">
+        <label for="auth-nome">Nome Completo:</label>
+        <input type="text" id="auth-nome" placeholder="Ex: Maria da Silva" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="auth-email">E-mail:</label>
+        <input type="email" id="auth-email" placeholder="maria@provedor.com" autocomplete="email">
+      </div>
+
+      <div class="checkbox-lgpd">
+        <input type="checkbox" id="auth-consentimento">
+        <label for="auth-consentimento">
+          <strong>Consentimento Explícito (LGPD):</strong> Aceito o tratamento e armazenamento local dos meus dados
+          cadastrais e de consumo para processamento de pedidos, auditoria da matriz e gestão do Programa de Fidelidade.
+        </label>
+      </div>
+
+      <button class="btn-add" id="btn-entrar" onclick="cadastrarUsuario()">Acessar Ambiente</button>
+    </section>
+
+    <section id="tela-home" class="hidden">
+      <div class="section">
+        <h2>Onde você está?</h2>
+        <p class="text-muted-xs">Selecione a unidade para visualizar o cardápio e estoque local.</p>
+        <select id="select-unidade" onchange="alterarUnidade()">
+          <option value="">-- Escolha uma loja da rede --</option>
+          <option value="Recife - Boa Viagem">Recife/PE - Boa Viagem (Cozinha Completa)</option>
+          <option value="Olinda - Histórico">Olinda/PE - Histórico (Formato Reduzido)</option>
+          <option value="Caruaru - Centro">Caruaru/PE - Centro (Cardápio Regional/Sazonal)</option>
+        </select>
+      </div>
+
+      <div class="section">
+        <h2>Cardápio Disponível</h2>
+        <div id="produtos-container" class="grid-produtos"></div>
+      </div>
+    </section>
+
+    <section id="tela-carrinho" class="hidden">
+      <div class="section">
+        <h2>Sua Sacola</h2>
+        <div id="unidade-atual-carrinho" class="box-unidade"></div>
+
+        <div id="itens-carrinho-container"></div>
+
+        <div id="box-fidelidade" class="box-fidelidade hidden">
+          <p class="fidelidade-pontos">✨ Programa Raízes: <span id="saldo-fidelidade-carrinho">0</span> pts</p>
+          <div id="opcao-resgate" class="opcao-resgate hidden">
+            <input type="checkbox" id="chk-usar-desconto" onchange="atualizarInterfaceCarrinho()" class="chk-desconto">
+            <label for="chk-usar-desconto" class="lbl-desconto">Aplicar Desconto de R$ 10,00 (Custo: 100 pts)</label>
+          </div>
+        </div>
+
+        <div class="carrinho-resumo">
+          Subtotal: <span id="carrinho-subtotal">R$ 0,00</span><br>
+          <span id="desconto-fidelidade-txt" class="desconto-txt hidden">Cupom Fidelidade: -R$ 10,00<br></span>
+          <div class="carrinho-total-wrapper">Total: <span id="carrinho-total">R$ 0,00</span></div>
+        </div>
+
+        <button class="btn-finalizar" id="btn-submit-pedido" onclick="abrirModalPagamento()" disabled>Processar
+          Pagamento</button>
+      </div>
+    </section>
+
+    <section id="tela-pedidos" class="hidden">
+      <div class="section">
+        <h2>Meus Pedidos</h2>
+        <div id="historico-container"></div>
+      </div>
+    </section>
+
+    <section id="tela-conta" class="hidden">
+      <div class="section">
+        <h2>Seu Perfil</h2>
+        <p class="perfil-text"><strong>Titular:</strong> <span id="perfil-nome">-</span></p>
+        <p class="perfil-text-sm"><strong>E-mail:</strong> <span id="perfil-email">-</span></p>
+        <p class="perfil-text-sm"><strong>Pontuação:</strong> <span id="perfil-pontos"
+            class="perfil-pontos-valor">0</span> pts</p>
+      </div>
+
+      <div class="section section-danger">
+        <h2 class="title-danger">Privacidade e LGPD</h2>
+        <p class="text-danger-sm">
+          Direito de Eliminação: Você pode revogar o seu consentimento a qualquer momento. Isso apagará permanentemente
+          todos os seus dados cadastrais, histórico de consumo local e zerará seu saldo de fidelidade.
+        </p>
+        <button class="btn-danger" onclick="expurgarDadosLGPD()">Revogar Consentimento e Apagar Dados</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="modal-pagamento" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="modal-titulo" class="modal-titulo">Método de Pagamento</h3>
+      <p class="modal-subtitulo">Integração via Gateway Externo API</p>
+
+      <div id="modal-opcoes">
+        <div class="btn-opcoes-pagamento">
+          <button class="btn-pagar" onclick="processarSimulacaoGateway('PIX')">Pix QR-Code</button>
+          <button class="btn-pagar" onclick="processarSimulacaoGateway('CARTAO')">Cartão de Crédito/Débito</button>
+        </div>
+        <button class="btn-cancelar" onclick="fecharModalPagamento()">Cancelar e Voltar</button>
+      </div>
+
+      <div id="modal-loading" class="modal-loading-wrapper hidden">
+        <div class="loader"></div>
+        <div id="loading-texto" class="loading-titulo">Aguardando Operadora...</div>
+        <p class="loading-subtitulo">Comunicação assíncrona. Por favor, não feche esta tela para evitar duplicidade.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav-inferior">
+    <button class="nav-item active" id="nav-home" onclick="navegarPara('home')">Início</button>
+    <button class="nav-item" id="nav-carrinho" onclick="navegarPara('carrinho')">Sacola (<span
+        id="badge-contador">0</span>)</button>
+    <button class="nav-item" id="nav-pedidos" onclick="navegarPara('pedidos')">Status</button>
+    <button class="nav-item" id="nav-conta" onclick="navegarPara('conta')">Perfil</button>
+  </nav>
+
+  <footer class="privacy-footer">
+    Raízes do Nordeste S.A. © 2026<br>
+    Ao utilizar este site, você concorda com nossos Termos de Uso e Política de Privacidade.
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
